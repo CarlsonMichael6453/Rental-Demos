@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KoiFlame — Indie game studio</title>
+  <meta name="description" content="KoiFlame is an indie studio making multiplayer mobile games, with Steam on the horizon.">
+  <meta name="theme-color" content="#0B090C">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KoiFlame">
+  <meta property="og:title" content="KoiFlame — Indie game studio">
+  <meta property="og:description" content="KoiFlame is an indie studio making multiplayer mobile games, with Steam on the horizon.">
+  <meta property="og:image" content="og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KoiFlame — Indie game studio">
+  <meta name="twitter:description" content="KoiFlame is an indie studio making multiplayer mobile games, with Steam on the horizon.">
+  <meta name="twitter:image" content="og-image.jpg">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="atmosphere" aria-hidden="true">
+    <div class="atmosphere-ember"></div>
+    <div class="atmosphere-water"></div>
+    <div class="atmosphere-grain"></div>
+    <canvas class="embers" id="embers"></canvas>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <!-- LOGO: swap for image later -->
+      <a class="wordmark wordmark-sm" href="index.html" aria-label="KoiFlame home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false"><use href="#kf-mark"></use></svg>
+        </span>
+        <span class="word">Koi<span>Flame</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        Menu
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#games">Games</a>
+        <a href="#updates">Updates</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-label="Introduction">
+      <svg class="hero-motif" viewBox="0 0 1200 520" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="motif-stroke" x1="0" y1="420" x2="1200" y2="80" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2A6A7A" stop-opacity="0"/>
+            <stop offset="0.18" stop-color="#3A8A9A" stop-opacity=".55"/>
+            <stop offset="0.5" stop-color="#E0B056" stop-opacity=".7"/>
+            <stop offset="0.78" stop-color="#FF6A2A" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#C42A2A" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- koi-fin / flame curve motif -->
+        <path fill="none" stroke="url(#motif-stroke)" stroke-width="1.75" d="M-40 410 C 140 390, 180 250, 340 270 S 520 390, 620 250 S 780 80, 940 150 S 1120 260, 1280 40"/>
+        <path fill="none" stroke="url(#motif-stroke)" stroke-width="1" opacity=".45" d="M-40 440 C 160 420, 200 300, 360 310 S 540 410, 650 290 S 820 130, 980 200 S 1140 300, 1280 90"/>
+      </svg>
+
+      <div class="wrap hero-inner">
+        <!-- LOGO: swap for image later -->
+        <h1 class="wordmark wordmark-hero">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false"><use href="#kf-mark"></use></svg>
+          </span>
+          <span class="word">Koi<span>Flame</span></span>
+        </h1>
+        <!--
+          Tagline options:
+          1. Multiplayer games, forged with heart.   ← in use
+          2. Mobile multiplayer, with Steam on the horizon.
+          3. An indie studio making multiplayer games — first on mobile, then on Steam.
+        -->
+        <p class="tagline">Multiplayer games, forged with heart.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#updates">Get updates</a>
+          <a class="btn btn-ghost" href="#games">See what’s cooking</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section about reveal">
+      <div class="wrap">
+        <div class="prose">
+        <p class="eyebrow">About</p>
+        <h2>An indie studio, just getting started.</h2>
+        <p>KoiFlame makes multiplayer games for mobile, with plans to publish on Steam. Our first titles are in development — quietly, carefully, and without a launch date to promise just yet.</p>
+        <p class="placeholder" data-placeholder="true">[PLACEHOLDER: a short line about who you are, or why you make games]</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="games" class="section games reveal">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Games</p>
+          <h2>First titles, in development.</h2>
+          <p class="lede">Nothing is announced yet. These cards are reserved for the first games, once there’s something ready to show.</p>
+        </header>
+        <div class="game-grid">
+          <article class="game-card placeholder" data-placeholder="true">
+            <div class="game-art" aria-hidden="true">
+              <svg viewBox="0 0 320 200" focusable="false">
+                <use href="#kf-card-motif"></use>
+              </svg>
+            </div>
+            <div class="game-body">
+              <p class="game-kicker">Coming soon</p>
+              <h3>[PLACEHOLDER: game title]</h3>
+              <p>A slot for the first title — name, art, and a short description go here. Duplicate this card, or lift it into a page under <code>games/</code>, when you’re ready.</p>
+            </div>
+          </article>
+          <article class="game-card placeholder" data-placeholder="true">
+            <div class="game-art" aria-hidden="true">
+              <svg viewBox="0 0 320 200" focusable="false">
+                <use href="#kf-card-motif-2"></use>
+              </svg>
+            </div>
+            <div class="game-body">
+              <p class="game-kicker">Coming soon</p>
+              <h3>[PLACEHOLDER: game title]</h3>
+              <p>A second reserved slot. No names, dates, or lore until the real ones exist.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="updates" class="section updates reveal">
+      <div class="wrap">
+        <div class="prose">
+        <p class="eyebrow">Updates</p>
+        <h2>Be the first to hear when there’s news.</h2>
+        <p class="lede">Occasional notes on what’s in development — not a weekly newsletter.</p>
+
+        <!--
+          SIGNUP FORM
+          Set FORM_ACTION in script.js (Formspree, Buttondown, or Mailchimp).
+          Until that value is set, this form does not send data anywhere.
+        -->
+        <form class="signup" id="signup-form" action="#" method="post" novalidate>
+          <label class="sr-only" for="signup-email">Email address</label>
+          <div class="signup-row">
+            <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@email.com" inputmode="email">
+            <button class="btn btn-primary" type="submit">Notify me</button>
+          </div>
+          <p class="form-status" id="signup-status" role="status" aria-live="polite" hidden></p>
+        </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact reveal">
+      <div class="wrap">
+        <div class="prose">
+        <p class="eyebrow">Contact</p>
+        <h2>Say hello.</h2>
+        <p>For press, collaboration, or a question, write to:</p>
+        <p>
+          <a class="contact-mail placeholder" data-placeholder="true" href="mailto:hello@koiflame.com">hello@koiflame.com</a>
+          <span class="placeholder-note">[PLACEHOLDER: email not set up yet]</span>
+        </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="water-edge" aria-hidden="true">
+      <svg viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
+        <path class="wave wave-1" d="M0 80 C 180 20, 360 140, 540 80 S 900 20, 1080 90 S 1380 40, 1440 80 V 160 H 0 Z"/>
+        <path class="wave wave-2" d="M0 100 C 200 40, 400 150, 600 100 S 1000 50, 1200 110 S 1400 70, 1440 100 V 160 H 0 Z"/>
+        <path class="wave wave-3" d="M0 124 C 240 90, 400 160, 720 124 S 1100 80, 1440 128 V 160 H 0 Z"/>
+      </svg>
+    </div>
+    <div class="wrap footer-inner">
+      <!--
+        SOCIAL LINKS: replace each href="#" when the account is ready,
+        then remove the data-placeholder attribute on that link.
+        All six live in this one list.
+      -->
+      <ul class="socials" aria-label="Social links">
+        <li>
+          <a href="#" data-placeholder="true" data-network="Steam">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.15 2a10 10 0 0 0-9.9 8.35L8.4 13.3a2.6 2.6 0 0 1 1.5-.2l3.02-4.36a3.55 3.55 0 1 1 3.55 3.55h-.08l-4.3 3.07c.06.3.05.62-.08 1.02a2.62 2.62 0 0 1-5.02.66L2.4 14.4A10 10 0 1 0 12.15 2zm6.2 6.15a2.18 2.18 0 1 0-2.18 2.18 2.18 2.18 0 0 0 2.18-2.18zm-8.3 6.55a1.48 1.48 0 1 0-1.04 2.52l1.7.75a1.48 1.48 0 0 0 .66-2.82l-1.32-.45z"/></svg>
+            <span class="sr-only">Steam</span>
+            <span class="soon" aria-hidden="true">Coming soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-placeholder="true" data-network="Discord">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.27 5.33A16.4 16.4 0 0 0 15.16 4l-.2.36c1.6.49 2.47 1.05 3.4 1.86A13.5 13.5 0 0 0 8.64 5.86C9.57 5.05 10.5 4.5 12.04 4L11.84 4A16.3 16.3 0 0 0 7.73 5.33C4.4 10.3 3.56 15.16 4 19.86a16.6 16.6 0 0 0 5 2.14l.63-1.03a10.8 10.8 0 0 1-1.57-.75c.14-.1.28-.2.6-.39 2.4 1.12 5.3 1.12 7.68 0 .32.2.47.3.6.4a10.8 10.8 0 0 1-1.57.74l.63 1.03a16.6 16.6 0 0 0 5-2.14c.53-5.5-.4-10.32-3.73-15.53zM9.7 16.5c-.9 0-1.64-.83-1.64-1.85s.72-1.85 1.64-1.85 1.66.83 1.64 1.85-.72 1.85-1.64 1.85zm4.6 0c-.9 0-1.64-.83-1.64-1.85s.72-1.85 1.64-1.85 1.66.83 1.64 1.85-.72 1.85-1.64 1.85z"/></svg>
+            <span class="sr-only">Discord</span>
+            <span class="soon" aria-hidden="true">Coming soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-placeholder="true" data-network="X">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.8 3H20.5l-6.14 7.02L21.5 21h-5.3l-4.15-5.43L7.3 21H4.58l6.57-7.51L3.5 3h5.43l3.75 4.98L17.8 3zm-.93 16.2h1.5L7.2 4.7H5.6l11.27 14.5z"/></svg>
+            <span class="sr-only">X</span>
+            <span class="soon" aria-hidden="true">Coming soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-placeholder="true" data-network="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.2 8.16a6.7 6.7 0 0 1-3.92-1.25v7.34a5.75 5.75 0 1 1-5.75-5.75c.2 0 .4.01.6.04v2.84a2.95 2.95 0 1 0 2.07 2.82V2h2.86a6.72 6.72 0 0 0 3.94 3.62V8.16z"/></svg>
+            <span class="sr-only">TikTok</span>
+            <span class="soon" aria-hidden="true">Coming soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-placeholder="true" data-network="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23 12.3s0-3.05-.38-4.4a3.05 3.05 0 0 0-2.15-2.16C18.13 5.3 12 5.3 12 5.3s-6.13 0-8.47.44A3.05 3.05 0 0 0 1.38 7.9C1 9.25 1 12.3 1 12.3s0 3.05.38 4.4a3.05 3.05 0 0 0 2.15 2.16c2.34.44 8.47.44 8.47.44s6.13 0 8.47-.44a3.05 3.05 0 0 0 2.15-2.16c.38-1.35.38-4.4.38-4.4zM9.85 15.55v-6.5l6.3 3.25-6.3 3.25z"/></svg>
+            <span class="sr-only">YouTube</span>
+            <span class="soon" aria-hidden="true">Coming soon</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-placeholder="true" data-network="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 7.2A4.8 4.8 0 1 0 16.8 12 4.8 4.8 0 0 0 12 7.2zm0 7.92A3.12 3.12 0 1 1 15.12 12 3.13 3.13 0 0 1 12 15.12zm6.12-8.13a1.12 1.12 0 1 1-1.12-1.12 1.12 1.12 0 0 1 1.12 1.12zM12 4.36c1.96 0 2.2.01 2.97.04a4 4 0 0 1 1.33.25 2.63 2.63 0 0 1 1.52 1.52 4 4 0 0 1 .25 1.33c.03.77.04 1 .04 2.97s-.01 2.2-.04 2.97a4 4 0 0 1-.25 1.33 2.63 2.63 0 0 1-1.52 1.52 4 4 0 0 1-1.33.25c-.77.03-1 .04-2.97.04s-2.2-.01-2.97-.04a4 4 0 0 1-1.33-.25 2.63 2.63 0 0 1-1.52-1.52 4 4 0 0 1-.25-1.33c-.03-.77-.04-1-.04-2.97s.01-2.2.04-2.97a4 4 0 0 1 .25-1.33 2.63 2.63 0 0 1 1.52-1.52 4 4 0 0 1 1.33-.25c.77-.03 1-.04 2.97-.04zM12 2.7c-2 0-2.25.01-3.04.04a5.66 5.66 0 0 0-1.88.36 4.3 4.3 0 0 0-2.48 2.48 5.66 5.66 0 0 0-.36 1.88C4.21 8.25 4.2 8.5 4.2 12.5s.01 2.25.04 3.04a5.66 5.66 0 0 0 .36 1.88 4.3 4.3 0 0 0 2.48 2.48 5.66 5.66 0 0 0 1.88.36c.79.03 1.04.04 3.04.04s2.25-.01 3.04-.04a5.66 5.66 0 0 0 1.88-.36 4.3 4.3 0 0 0 2.48-2.48 5.66 5.66 0 0 0 .36-1.88c.03-.79.04-1.04.04-3.04s-.01-2.25-.04-3.04a5.66 5.66 0 0 0-.36-1.88 4.3 4.3 0 0 0-2.48-2.48 5.66 5.66 0 0 0-1.88-.36C14.25 2.71 14 2.7 12 2.7z"/></svg>
+            <span class="sr-only">Instagram</span>
+            <span class="soon" aria-hidden="true">Coming soon</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="footer-copy">© 2026 KoiFlame Studios</p>
+      <p class="footer-locale">Redmond, Oregon</p>
+    </div>
+  </footer>
+
+  <!-- Shared SVG symbols (mark + card motifs) -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="kf-mark" viewBox="0 0 32 32">
+      <path fill="url(#kf-mark-grad)" d="M16.2 1.6c2.4 4.2 7.6 6.8 8.6 12.2 0.7 3.7-1 6.8-3.2 9.4 2.4 0.4 5.4 1.8 6.6 4.4-3.3 0.2-6.1-0.6-8.4-2.2-0.6 1.8-1.8 3.6-4.2 4.8-2.4-1.2-3.5-3-4.2-4.8-2.3 1.6-5.1 2.4-8.4 2.2 1.3-2.6 4.2-4 6.6-4.4C7.4 20.6 5.6 17.5 6.4 13.8 7.5 8.4 12.6 5.8 15 1.6c.3-.6.9-.6 1.2 0z"/>
+      <path fill="#1A0C0A" fill-opacity=".28" d="M16 8.2c1.2 2.2 3.6 3.4 4 6.2.3 2-0.8 3.6-2.2 5-0.4-1.6-1.4-2.6-1.8-4.2-0.4 1.6-1.4 2.6-1.8 4.2-1.4-1.4-2.5-3-2.2-5 .5-2.8 2.8-4 4-6.2z"/>
+      <circle cx="18.4" cy="13.2" r="1.55" fill="#F7E7C6"/>
+    </symbol>
+    <linearGradient id="kf-mark-grad" x1="6" y1="30" x2="24" y2="2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C42A2A"/>
+      <stop offset="0.4" stop-color="#FF6A2A"/>
+      <stop offset="1" stop-color="#F0C36A"/>
+    </linearGradient>
+    <symbol id="kf-card-motif" viewBox="0 0 320 200">
+      <rect width="320" height="200" fill="#120E14"/>
+      <path fill="none" stroke="#E0B056" stroke-opacity=".28" stroke-width="1.2" d="M-10 150 C 40 130, 70 80, 120 90 S 190 150, 230 100 S 300 40, 340 60"/>
+      <path fill="none" stroke="#FF6A2A" stroke-opacity=".22" stroke-width="1" d="M-10 170 C 60 150, 90 110, 140 120 S 210 170, 260 120 S 310 70, 340 90"/>
+    </symbol>
+    <symbol id="kf-card-motif-2" viewBox="0 0 320 200">
+      <rect width="320" height="200" fill="#120E14"/>
+      <path fill="none" stroke="#3A8A9A" stroke-opacity=".3" stroke-width="1.2" d="M-10 70 C 50 100, 80 150, 140 140 S 210 70, 250 110 S 300 160, 340 140"/>
+      <path fill="none" stroke="#FF6A2A" stroke-opacity=".22" stroke-width="1" d="M-10 50 C 40 80, 90 40, 140 70 S 200 130, 260 90 S 310 40, 340 55"/>
+    </symbol>
+  </svg>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
