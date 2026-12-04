@@ -4,8 +4,13 @@
      1) border pass (inward tongues from each edge)
      2) wordmark pass ("Flame" burns with the official round-6 shader)
 
-   - Capped device pixel ratio, ~30fps, pauses when the tab is hidden.
-   - Wordmark draw is skipped when a lockup is offscreen.
+   - Capped device pixel ratio (1.0 on phones), ~30fps, pauses when the tab is hidden.
+   - Lockup layout is cached (resize / font / observer only). Scroll uses scrollX/Y,
+     never getBoundingClientRect, so the fire stays locked to the text.
+   - While the page is scrolling, the shader time is frozen and draws run only when
+     the scroll offset changes; animation resumes shortly after scroll ends.
+   - Wordmark draw is skipped when a lockup is offscreen. Border fire is drawn in
+     edge strips, not a full-screen fill.
    - prefers-reduced-motion: one still frame (t = 2.4).
    - No WebGL: SVG border + static wordmark PNG stay visible.
    ============================================================ */
@@ -636,9 +641,119 @@
     for (var i = 0; i < list.length; i++) fn(list[i]);
   }
 
+  var lockupCache = [];
+  var canvasOffset = { left: 0, top: 0 };
+  var cacheQueued = false;
+  var scrolling = false;
+  var scrollTimer = 0;
+  var SCROLL_RESUME_MS = 140;
+  var frozenT = 0;
+  var lastScrollX = 0;
+  var lastScrollY = 0;
+  var lastDrawMs = 0;
+  var frameTimes = [];
+  var layoutReadsInDraw = 0; // diagnostic: must stay 0
+
+  function isPinned(el) {
+    var n = el;
+    while (n && n !== document.documentElement) {
+      var pos = window.getComputedStyle(n).position;
+      if (pos === "fixed" || pos === "sticky") return true;
+      n = n.parentElement;
+    }
+    return false;
+  }
+
+  function viewPos(cached, sx, sy) {
+    if (cached.pinned) {
+      return { x: cached.x - canvasOffset.left, y: cached.y - canvasOffset.top };
+    }
+    return { x: cached.x - sx - canvasOffset.left, y: cached.y - sy - canvasOffset.top };
+  }
+
+  function cacheLockups() {
+    if (!atlas) return;
+    var cRect = canvas.getBoundingClientRect();
+    canvasOffset.left = cRect.left;
+    canvasOffset.top = cRect.top;
+    var sx = window.scrollX || 0;
+    var sy = window.scrollY || 0;
+    var list = document.querySelectorAll(".lockup");
+    var next = [];
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      var flame = el.querySelector(".lockup-flame");
+      var koi = el.querySelector(".lockup-koi");
+      var fish = el.querySelector(".lockup-fish");
+      if (!flame) continue;
+      var fs = parseFloat(window.getComputedStyle(flame).fontSize);
+      if (!fs) continue;
+      var cssScale = fs / atlas.flameSz;
+      var origin = textOrigin(flame);
+      var base = origin.base;
+      var kOrigin = null;
+      if (koi) {
+        kOrigin = textOrigin(koi);
+        if (kOrigin.base) base = kOrigin.base;
+      }
+      var pinned = isPinned(el);
+      var x = origin.x - atlas.flameX * cssScale;
+      var y = base - atlas.ty * cssScale;
+      var entry = {
+        el: el,
+        pinned: pinned,
+        header: el.classList.contains("lockup-sm"),
+        x: pinned ? x : x + sx,
+        y: pinned ? y : y + sy,
+        w: atlas.W * cssScale,
+        h: atlas.H * cssScale,
+        baseX: pinned ? origin.x : origin.x + sx,
+        baseY: pinned ? base : base + sy,
+        koi: null,
+        fish: null
+      };
+      if (koi && kOrigin) {
+        var kfs = parseFloat(window.getComputedStyle(koi).fontSize) || (fs * 1.42);
+        var kScale = kfs / atlas.koiSz;
+        var kx = kOrigin.x - atlas.koiX * kScale;
+        var ky = kOrigin.base - atlas.koiY * kScale;
+        entry.koi = {
+          pinned: pinned,
+          x: pinned ? kx : kx + sx,
+          y: pinned ? ky : ky + sy,
+          w: atlas.koiW * kScale,
+          h: atlas.koiH * kScale
+        };
+      }
+      if (fish) {
+        var r = fish.getBoundingClientRect();
+        entry.fish = {
+          pinned: pinned,
+          x: pinned ? r.left : r.left + sx,
+          y: pinned ? r.top : r.top + sy,
+          w: r.width,
+          h: r.height
+        };
+      }
+      next.push(entry);
+    }
+    lockupCache = next;
+  }
+
+  function queueCache() {
+    if (cacheQueued) return;
+    cacheQueued = true;
+    window.requestAnimationFrame(function () {
+      cacheQueued = false;
+      cacheLockups();
+      if (!rafId) draw(fixedT !== null ? fixedT : (frozenT || lastT || 2.4));
+    });
+  }
+
   function drawWordmarks(t) {
     if (!atlas || !wordProg) return;
-    var cRect = canvas.getBoundingClientRect();
+    var sx = window.scrollX || 0;
+    var sy = window.scrollY || 0;
     bindAttrib(wordProg);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, wordTex.fill);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, wordTex.par);
@@ -651,53 +766,33 @@
     gl.uniform2f(wU.size, cssW, cssH);
     gl.uniform1f(wU.scale, scale);
 
-    eachLockup(function (el) {
-      var flame = el.querySelector(".lockup-flame");
-      var koi = el.querySelector(".lockup-koi");
-      var fish = el.querySelector(".lockup-fish");
-      if (!flame) return;
-      var fs = parseFloat(window.getComputedStyle(flame).fontSize);
-      if (!fs) return;
-      var cssScale = fs / atlas.flameSz;
-      var origin = textOrigin(flame);
-      var x = (origin.x - atlas.flameX * cssScale) - cRect.left;
-      // Lock the fire to the visible "Koi" baseline so header and hero
-      // share one alphabetic line even if Flame's ink metrics disagree
-      // at small sizes (Flame itself is drawn transparent).
-      var base = origin.base;
-      if (koi) {
-        var kBase = textOrigin(koi).base;
-        if (kBase) base = kBase;
-      }
-      var y = (base - atlas.ty * cssScale) - cRect.top;
-      var w = atlas.W * cssScale;
-      var h = atlas.H * cssScale;
-      if (x + w < -40 || y + h < -40 || x > cssW + 40 || y > cssH + 40) return;
+    var heroVisible = false;
+    for (var i = 0; i < lockupCache.length; i++) {
+      var e = lockupCache[i];
+      var p = viewPos(e, sx, sy);
+      if (p.x + e.w < -40 || p.y + e.h < -40 || p.x > cssW + 40 || p.y > cssH + 40) continue;
+      if (!e.header) heroVisible = true;
 
-      var header = el.classList.contains("lockup-sm");
-      gl.uniform1f(wU.reachMul, header ? 0.46 : 1.0);
-      gl.uniform1f(wU.haloMul, header ? 0.42 : 1.0);
-      gl.uniform4f(wU.rect, x, y, w, h);
+      gl.uniform1f(wU.reachMul, e.header ? 0.46 : 1.0);
+      gl.uniform1f(wU.haloMul, e.header ? 0.42 : 1.0);
+      gl.uniform4f(wU.rect, p.x, p.y, e.w, e.h);
 
-      if (koi) {
-        var kOrigin = textOrigin(koi);
-        var kfs = parseFloat(window.getComputedStyle(koi).fontSize) || (fs * 1.42);
-        var kScale = kfs / atlas.koiSz;
-        var kx = (kOrigin.x - atlas.koiX * kScale) - cRect.left;
-        var ky = (kOrigin.base - atlas.koiY * kScale) - cRect.top;
-        gl.uniform4f(wU.koi, kx, ky, atlas.koiW * kScale, atlas.koiH * kScale);
+      if (e.koi) {
+        var kp = viewPos(e.koi, sx, sy);
+        gl.uniform4f(wU.koi, kp.x, kp.y, e.koi.w, e.koi.h);
       } else {
         gl.uniform4f(wU.koi, 0, 0, 0, 0);
       }
 
-      if (fish) {
-        var r = fish.getBoundingClientRect();
-        gl.uniform4f(wU.fish, r.left - cRect.left, r.top - cRect.top, r.width, r.height);
+      if (e.fish) {
+        var fp = viewPos(e.fish, sx, sy);
+        gl.uniform4f(wU.fish, fp.x, fp.y, e.fish.w, e.fish.h);
       } else {
         gl.uniform4f(wU.fish, 0, 0, 0, 0);
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-    });
+    }
+    return heroVisible;
   }
 
   gl.disable(gl.DEPTH_TEST);
@@ -722,26 +817,10 @@
     cssW = box.clientWidth || window.innerWidth;
     cssH = box.clientHeight || window.innerHeight;
     var phone = Math.min(cssW, cssH) < 720;
-    scale = Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5);
+    // iPhone-class screens: 1x backing store keeps scroll compositing cheap.
+    scale = Math.min(window.devicePixelRatio || 1, phone ? 1 : 1.5);
     canvas.width = Math.max(1, Math.round(cssW * scale));
     canvas.height = Math.max(1, Math.round(cssH * scale));
-  }
-
-  var disabled = false; // set when Easy read is switched on while the page is open
-  function draw(t) {
-    if (disabled) return;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    bindAttrib(borderProg);
-    gl.uniform2f(bU.size, cssW, cssH);
-    gl.uniform1f(bU.scale, scale);
-    var phone = Math.min(cssW, cssH) < 720;
-    gl.uniform1f(bU.reach, phone ? 36 : 56);
-    gl.uniform1f(bU.px, phone ? 0.66 : 1.0);
-    gl.uniform1f(bU.time, t);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    lastT = t;
-    if (wordEnabled) drawWordmarks(t);
   }
 
   function sizeChanged() {
@@ -749,13 +828,63 @@
     return box.clientWidth !== cssW || box.clientHeight !== cssH;
   }
 
+  function drawBorder(t) {
+    bindAttrib(borderProg);
+    gl.uniform2f(bU.size, cssW, cssH);
+    gl.uniform1f(bU.scale, scale);
+    var phone = Math.min(cssW, cssH) < 720;
+    var reachCss = phone ? 36 : 56;
+    gl.uniform1f(bU.reach, reachCss);
+    gl.uniform1f(bU.px, phone ? 0.66 : 1.0);
+    gl.uniform1f(bU.time, t);
+    // The border shader only has fire near the edges. Scissor to those
+    // bands so a full-viewport fragment pass does not run on every pixel.
+    var band = Math.max(1, Math.ceil((reachCss * 2.1 + 8) * scale));
+    var W = canvas.width, H = canvas.height;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, H - band, W, band);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.scissor(0, 0, W, band);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.scissor(0, 0, band, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.scissor(W - band, 0, band, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
+  var disabled = false; // set when Easy read is switched on while the page is open
+  function draw(t) {
+    if (disabled) return;
+    var t0 = performance.now();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    drawBorder(t);
+    lastT = t;
+    if (wordEnabled) drawWordmarks(t);
+    lastDrawMs = performance.now() - t0;
+    frameTimes.push(lastDrawMs);
+    if (frameTimes.length > 120) frameTimes.shift();
+  }
+
   function frame(now) {
     if (disabled) { rafId = 0; return; }
     rafId = window.requestAnimationFrame(frame);
-    if (now - lastDraw < FRAME_MS) return;
+    var sx = window.scrollX || 0;
+    var sy = window.scrollY || 0;
+    var scrolled = sx !== lastScrollX || sy !== lastScrollY;
+    lastScrollX = sx;
+    lastScrollY = sy;
+    var t;
+    if (fixedT !== null) t = fixedT;
+    else if (scrolling) t = frozenT || lastT || 0;
+    else t = (now - startTime) / 1000;
+
+    if (scrolling && !scrolled) return;
+    if (!scrolling && now - lastDraw < FRAME_MS) return;
     lastDraw = now;
-    if (sizeChanged()) resize();
-    draw((now - startTime) / 1000);
+    if (!scrolling && fixedT === null) frozenT = t;
+    draw(t);
   }
 
   function start() {
@@ -768,16 +897,40 @@
     rafId = 0;
   }
 
+  function onScroll() {
+    scrolling = true;
+    if (scrollTimer) window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(function () {
+      scrolling = false;
+      cacheLockups();
+      if (!rafId && !disabled && fixedT === null && !reduceMotion) start();
+      else if (!rafId) draw(fixedT !== null ? fixedT : (frozenT || lastT || 2.4));
+    }, SCROLL_RESUME_MS);
+  }
+
   resize();
   document.documentElement.classList.add("flame-gl-on");
 
   function onResize() {
-    if (!sizeChanged()) return;
-    resize();
-    if (!rafId) draw(fixedT !== null ? fixedT : 2.4);
+    if (sizeChanged()) resize();
+    cacheLockups();
+    if (!rafId) draw(fixedT !== null ? fixedT : (frozenT || lastT || 2.4));
   }
-  if (window.ResizeObserver) new ResizeObserver(onResize).observe(canvas.parentNode);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { onResize(); });
+    if (canvas.parentNode) ro.observe(canvas.parentNode);
+    var lockups = document.querySelectorAll(".lockup");
+    for (var li = 0; li < lockups.length; li++) ro.observe(lockups[li]);
+  }
   window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", onResize, { passive: true });
+    window.visualViewport.addEventListener("scroll", onScroll, { passive: true });
+  }
+  window.addEventListener("orientationchange", function () {
+    window.setTimeout(onResize, 200);
+  }, { passive: true });
 
   function stillLoop() {
     var stillT = fixedT !== null ? fixedT : 2.4;
@@ -785,12 +938,12 @@
     if (fixedT !== null) {
       window.flameSeek = function (sec) {
         stillT = sec;
-        if (sizeChanged()) resize();
+        cacheLockups();
         draw(sec);
       };
     }
     (function again() {
-      if (sizeChanged()) resize();
+      cacheLockups();
       draw(stillT);
       if (++settle < 20 || window.flameSeek) window.requestAnimationFrame(again);
     })();
@@ -803,9 +956,11 @@
       if (window.console) console.warn("flame wordmark:", err);
       atlas = null;
     }
-    if (atlas) document.documentElement.classList.add("flame-word-on");
+    if (atlas) {
+      document.documentElement.classList.add("flame-word-on");
+      cacheLockups();
+    }
     if (fixedT !== null || reduceMotion) {
-      if (sizeChanged()) resize();
       draw(fixedT !== null ? fixedT : 2.4);
     }
   }
@@ -831,9 +986,44 @@
 
   window.flameWordEnabled = function (on) {
     wordEnabled = !!on;
-    if (sizeChanged()) resize();
+    cacheLockups();
     draw(lastT || (fixedT !== null ? fixedT : 2.4));
   };
+  window.__flameDebug = function () {
+    var sx = window.scrollX || 0, sy = window.scrollY || 0;
+    var views = [];
+    for (var i = 0; i < lockupCache.length; i++) {
+      var e = lockupCache[i];
+      var p = viewPos(e, sx, sy);
+      var bp = viewPos({ pinned: e.pinned, x: e.baseX, y: e.baseY }, sx, sy);
+      views.push({
+        header: e.header,
+        pinned: e.pinned,
+        x: p.x, y: p.y, w: e.w, h: e.h,
+        baseX: bp.x, baseY: bp.y,
+        visible: !(p.x + e.w < -40 || p.y + e.h < -40 || p.x > cssW + 40 || p.y > cssH + 40)
+      });
+    }
+    return {
+      scrollX: sx, scrollY: sy,
+      canvasOffset: { left: canvasOffset.left, top: canvasOffset.top },
+      cssW: cssW, cssH: cssH, scale: scale,
+      scrolling: scrolling,
+      lastDrawMs: lastDrawMs,
+      cacheCount: lockupCache.length,
+      views: views
+    };
+  };
+  window.__flameFrameStats = function () {
+    if (!frameTimes.length) return { n: 0, avg: 0, max: 0 };
+    var sum = 0, max = 0;
+    for (var i = 0; i < frameTimes.length; i++) {
+      sum += frameTimes[i];
+      if (frameTimes[i] > max) max = frameTimes[i];
+    }
+    return { n: frameTimes.length, avg: sum / frameTimes.length, max: max };
+  };
+  window.__flameFrameStats.reset = function () { frameTimes.length = 0; lastDrawMs = 0; };
   withTimeout(loadFonts(), 3000).then(function () { if (!disabled) enableWordmarks(); });
 
   // Easy read switched ON while the page is open: stop everything and free the GL context.

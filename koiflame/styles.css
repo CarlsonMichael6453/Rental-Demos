@@ -314,6 +314,8 @@ body {
   z-index: 50;
   pointer-events: none;
   overflow: hidden;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .flame-frame-defs {
@@ -472,6 +474,8 @@ body {
   height: 100%;
   display: none;
   pointer-events: none;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 .flame-gl-on .flame-gl { display: block; }
 .flame-gl-on .flame-edge { display: none; }

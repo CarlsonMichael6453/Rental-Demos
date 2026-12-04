@@ -58,7 +58,7 @@ When ready to publish: fill the remaining placeholders, delete the "Draft for re
 
 ## 6. Web design business and Easy read (added)
 
-- **Hands Free Web Design name.** The site presents it as a service of KoiFlame Studios LLC. If you use "Hands Free Web Design" as its own business name, register it as an assumed business name (Oregon Secretary of State) and tell your lawyer so the Terms and Privacy Policy name it where needed.
+- **Web design name.** The site presents web design as a service of KoiFlame Studios LLC, not a separate brand. If you later give the service its own business name, register it as an assumed business name (Oregon Secretary of State) and tell your lawyer so the Terms and Privacy Policy name it where needed.
 - **Client work needs its own contract.** The site Terms cover site use, not paid web design projects. Have a short services agreement for web design clients (scope, payment, ownership of the finished site, hosting and update terms, photo/content rights, refunds).
 - **Pricing** on `web-design.html` is filled in (site $350, Care plan $60/mo, social $100 or $150/mo, 25% bundle, add-ons from $50–$100). Recheck it if you change what you charge. The **portfolio** is still a placeholder.
 - **Privacy policy** now mentions quote requests and web design inquiries and that the Easy read choice is saved in your browser's local storage on your device (not sent to us). No cookies were added.
