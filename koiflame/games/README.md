@@ -11,8 +11,8 @@ games/
     ...assets
 ```
 
-Until then, the homepage Games section holds two clearly marked “Coming soon” placeholder cards. Don’t invent names, dates, or lore just to fill them.
+Azhurel and Apron Pocket already appear on Coming soon cards (home page after “Why a koi?”, and at the top of `games.html`). Don’t invent genre, platform, dates, or lore for them. Trailer files can live in a slug folder here (`games/azhurel/poster.jpg` and `trailer.mp4`, same for `apron-pocket`); see the site README, “Coming soon trailers,” for the markup to add in `sitepages.py`.
 
-To add a third (or fourth) card on the homepage, duplicate one `<article class="game-card">` in `index.html` and leave it as a placeholder until the real title is ready. When a game has its own page, point the card at `games/the-game-slug/`.
+When a game has its own page, point the card at `games/the-game-slug/`.
 
 All paths should stay relative, so the site still works under a subpath (for example `/Rental-Demos/koiflame/games/the-game-slug/`).

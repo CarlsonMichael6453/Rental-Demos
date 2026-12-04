@@ -18,13 +18,13 @@ Everything that still needs a real value is marked in the page with a dashed gol
 
 ### Logo
 
-In `index.html` (header and hero) and `404.html`, look for:
+The official lockup is in the header and hero (`index.html`, and the header on `404.html`):
 
-```html
-<!-- LOGO: swap for image later -->
-```
+- Still orange koi mark: `logo/koi-fish-orange.png`
+- “Koi” in self-hosted Tangerine Bold, ivory (`#F4EBDD`), never on fire
+- “Flame” in Cormorant Garamond italic 600, burned live by the same WebGL fire as the viewport border (`flame.js`). The fish stays still.
 
-Replace the text wordmark (`Koi` + italic `Flame`) and/or the small SVG mark with an `<img>` when a final logo exists. Keep the `wordmark` class so spacing still works. The SVG favicon is `favicon.svg`; `apple-touch-icon.png` is the home-screen icon.
+If WebGL is missing, a still PNG of the official wordmark (`logo/wordmark-still.png`) is shown instead. `prefers-reduced-motion: reduce` draws one still fire frame. Favicons and the apple-touch icon use the official orange koi tile; `og-image.jpg` is a still of the lockup.
 
 ### Tagline
 
@@ -35,19 +35,45 @@ Two alternates are saved in an HTML comment just above the tagline in `index.htm
 - Mobile multiplayer, with Steam on the horizon.
 - An indie studio making multiplayer games — first on mobile, then on Steam.
 
-### About line
+### Why a koi?
 
-The About section has a personal sentence marked:
+A short “Why a koi?” section sits directly under the hero (before About). It tells the Dragon Gate legend next to the official orange koi. The copy is applied by `sitepages.py`.
 
-`[PLACEHOLDER: a short line about who you are, or why you make games]`
+### About
 
-Fill it in, then remove the `placeholder` class and `data-placeholder` attribute.
+The About section on the home page uses Michael’s studio copy (games and apps, web/social help for creators, and a contact line). There is no section heading for now — the “About” eyebrow stays, then the three paragraphs. “websites and social media” links to `web-design.html`; “our inbox” is a mailto to hello@koiflame.com. That body is applied by `sitepages.py` when you regenerate.
 
-### Games
+### Coming soon trailers (Azhurel and Apron Pocket)
 
-Two “Coming soon” cards are placeholders with no invented titles. Swap in a name, art, and a short description when a game is ready to show. Duplicate a card for another title, or lift a game into its own page under `games/` (see that folder’s README).
+A “Coming soon” section sits on the home page directly after “Why a koi?” (before About), and as the first content row on `games.html`. The two titles are Azhurel and Apron Pocket. Each card has a small “Games & Apps” tag (no platform listed yet), a short “Coming soon.” line, a Notify me button that jumps to the Contact note form, and a media slot ready for a trailer.
+
+To add a trailer later, put a poster image and an MP4 in a folder under `games/`, then add a `<video>` inside that card’s `.soon-media` in `sitepages.py` (`soon_card()`), for example:
+
+```html
+<video class="soon-video" muted loop playsinline preload="metadata" poster="games/azhurel/poster.jpg">
+  <source src="games/azhurel/trailer.mp4" type="video/mp4">
+</video>
+```
+
+Keep the existing `.soon-poster` fallback underneath the video. After editing the card markup, re-run `/workspace/koiflame-legal-build/build_all.sh` (or `sitepages.py`). `script.js` will autoplay the muted loop only when Easy read is off and the visitor has not requested reduced motion; otherwise the poster (or the placeholder art) is shown. Do not invent a genre, platform, or description until those are ready.
+
+When a title has its own page, see `games/README.md`.
+
+### Contact form (`NOTE_FORM_ACTION`)
+
+The Contact section has a “Leave us a note” form (optional name, email for replies, and a message) that posts to [FormSubmit](https://formsubmit.co) at `hello@koiflame.com`. No FormSubmit account is required. Config is at the top of `script.js`:
+
+```js
+const NOTE_FORM_ACTION = "https://formsubmit.co/ajax/hello@koiflame.com";
+const NOTE_FORM_FALLBACK = "https://formsubmit.co/hello@koiflame.com";
+```
+
+JavaScript sends the note with `fetch` and shows a success or error message on the page. If JS fails, the form still POSTs to FormSubmit. There is also an “Or email hello@koiflame.com” link.
+
+**First submission:** FormSubmit will send a one-time activation email to `hello@koiflame.com`. Click that link (it forwards to Yahoo) or notes will not arrive. To use Formspree later, change both constants to the Formspree endpoint.
 
 ### Email signup (`FORM_ACTION`)
+
 
 The form UI is live, but there is no backend yet. In `script.js`, at the top:
 
@@ -56,6 +82,28 @@ const FORM_ACTION = "";
 ```
 
 Set that to a Formspree, Buttondown, or Mailchimp endpoint when you’re ready to collect addresses. Until it is set, submitting shows a friendly **Signups open soon** message and does not send data anywhere.
+
+### Flame border
+
+The fire around the edge of the page is `flame.js`: one transparent WebGL canvas (`#flame-gl`) that draws scrolling noise fire rising inward from all four edges, with a few tiny embers. It is decorative (`aria-hidden`, `pointer-events: none`), caps the pixel ratio, runs at about 30 fps, and pauses when the tab is hidden. With `prefers-reduced-motion` it draws one still frame (soft glow). If WebGL is unavailable, the inline SVG flame in the page is used instead.
+
+Tweak the look in `flame.js`: `uReach` (flame height, set in `resize()`), and the `heat` line in the shader. `?flame-t=3.0` on the URL freezes the fire at that moment (handy for screenshots).
+
+### Visitor counter (GoatCounter)
+
+A private, privacy-friendly visitor count is ready to hook up, but it is off until you add a site code. Nothing appears on the page itself — only you see the numbers, on GoatCounter’s dashboard.
+
+1. Create a free account at [goatcounter.com](https://www.goatcounter.com).
+2. Add a site and choose a code (for example `koiflame`). Your private stats will live at `https://koiflame.goatcounter.com`.
+3. In `script.js`, at the top, set:
+
+   ```js
+   const GOATCOUNTER_CODE = "koiflame";
+   ```
+
+   Use your own code in place of `koiflame`. Until that string is set, the analytics script does not load and no data is sent. The site works the same either way.
+
+`index.html` and `404.html` both load `script.js`, so both pages are counted once the code is set.
 
 ### Contact email
 
@@ -120,6 +168,19 @@ Do **not** add a `CNAME` file while it shares that repository.
 
 ## Notes
 
-- Footer credit is `© 2026 KoiFlame Studios`. Don’t add “LLC” until the Oregon entity is actually formed.
+- Footer credit is `© 2026 KoiFlame Studios LLC`. The company is an Oregon limited liability company, formed November 30, 2026. See `LEGAL-TODO.md`.
 - Branding on the logo is **KoiFlame**, not the legal name.
-- This is a static site: HTML, CSS, and a little vanilla JavaScript. Fonts are self-hosted in `fonts/` (Cormorant Garamond + Outfit).
+- This is a static site: HTML, CSS, and a little vanilla JavaScript. Fonts are self-hosted in `fonts/` (Tangerine Bold, Cormorant Garamond, and Outfit). Tangerine is SIL OFL 1.1; see `fonts/OFL-Tangerine.txt`.
+
+
+## Legal pages
+
+`privacy.html`, `terms.html`, `eula.html`, and `delete-account.html` are plain static pages that share the site header and border. They are **drafts/templates, not legal advice**, with every unknown marked `[PLACEHOLDER: …]`. Read `LEGAL-TODO.md` before publishing. The footer “Legal” row on every page links to them.
+
+## Pages, menu, and Easy read
+
+- Main menu: **Games & Apps** (`games.html`), **Web Design** (`web-design.html`), **About** and **Contact** (sections on `index.html`). Legal pages live in the footer only. The footer also repeats the main links.
+- `games.html` opens with a Coming soon row for Azhurel and Apron Pocket, then a reserved Apps placeholder. Replace the Apps `[PLACEHOLDER: …]` card when an app is announced.
+- `web-design.html` is the Hands Free Web Design page (tagline “So you don’t have to lift a finger.”). Pricing is on the page: website $350 one-time (up to 5 pages), Care plan $60/month, social media $100 or $150/month, 25% off when social is bundled with a web package, and add-ons from $50–$100. The portfolio is still a placeholder. The quote button is `mailto:hello@koiflame.com?subject=Web%20design%20quote`.
+- **Easy read** is a small switch in the header (and inside the phone menu). It sets `data-easy="1"` on `<html>` and saves `kf-easy-read` in `localStorage`. A tiny inline script in each page’s `<head>` applies it before first paint. When on: no WebGL at all (`flame.js` exits before creating a context), no border/atmosphere/motifs/glows/animation, a light high-contrast theme, bigger text, and a plain dark “KoiFlame” text lockup next to the still koi. Turning it off reloads the page so the fire restarts. All CSS lives in the “EASY READ MODE” block at the end of `styles.css`.
+- `games.html`, `web-design.html`, the legal pages, and the shared header/footer are generated by `/workspace/koiflame-legal-build/build_all.sh` (runs `sitepages.py` then `gen.py`). `index.html` and `404.html` are patched in place by `sitepages.py` (header, footer links, head script). To change the menu or footer everywhere, edit `sitepages.py` and re-run it.
