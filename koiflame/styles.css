@@ -638,7 +638,7 @@ main,
   width: max-content;
   max-width: 100%;
   /* Include fire overflow in the centered box so the whole lockup (fish +
-     word + tongues) sits as one unit above the tagline. */
+     word + tongues) sits as one unit above the CTAs. */
   padding: 0.45em 0.72em 0.18em 0.08em;
   box-sizing: content-box;
 }
@@ -687,7 +687,7 @@ main,
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: 2.1rem;
+  margin-top: 2.35rem;
 }
 
 /* Buttons */

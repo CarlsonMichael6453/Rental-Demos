@@ -26,15 +26,6 @@ The official lockup is in the header and hero (`index.html`, and the header on `
 
 If WebGL is missing, a still PNG of the official wordmark (`logo/wordmark-still.png`) is shown instead. `prefers-reduced-motion: reduce` draws one still fire frame. Favicons and the apple-touch icon use the official orange koi tile; `og-image.jpg` is a still of the lockup.
 
-### Tagline
-
-The hero uses: **Multiplayer games, forged with heart.**
-
-Two alternates are saved in an HTML comment just above the tagline in `index.html`:
-
-- Mobile multiplayer, with Steam on the horizon.
-- An indie studio making multiplayer games — first on mobile, then on Steam.
-
 ### Why a koi?
 
 A short “Why a koi?” section sits directly under the hero (before About). It tells the Dragon Gate legend next to the official orange koi. The copy is applied by `sitepages.py`.
