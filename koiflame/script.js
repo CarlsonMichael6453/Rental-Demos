@@ -342,3 +342,139 @@ const GOATCOUNTER_CODE = "";
     }
   });
 })();
+
+/* ============================================================
+   "Notify me" on the Coming soon cards (Azhurel, Apron Pocket).
+   Each button is a real link to that game's hosted MailerLite share page
+   (target=_blank), which is the no-JS / failure fallback.
+   With JS: the click expands an inline panel in the card that holds that
+   game's MailerLite embedded form. The MailerLite universal script is only
+   loaded on the first click, and only on pages that have these buttons.
+   ============================================================ */
+(function () {
+  var triggers = Array.prototype.slice.call(document.querySelectorAll("a.soon-notify[aria-controls]"));
+  if (!triggers.length) return;
+
+  var ML_ACCOUNT = "2845921";
+  var ML_SRC = "https://assets.mailerlite.com/js/universal.js";
+  var LOAD_TIMEOUT_MS = 12000;
+  var mlState = "idle"; // idle | loading | loaded | failed
+  var mlWaiters = [];
+
+  function loadMailerLite() {
+    if (mlState === "loaded") return Promise.resolve();
+    if (mlState === "failed") return Promise.reject(new Error("MailerLite failed"));
+    return new Promise(function (resolve, reject) {
+      mlWaiters.push({ resolve: resolve, reject: reject });
+      if (mlState === "loading") return;
+      mlState = "loading";
+      // Official MailerLite universal snippet (queues ml() calls until the script loads).
+      (function (w, d, e, u, f, l, n) {
+        w[f] = w[f] || function () { (w[f].q = w[f].q || []).push(arguments); };
+        l = d.createElement(e); l.async = 1; l.src = u;
+        n = d.getElementsByTagName(e)[0]; n.parentNode.insertBefore(l, n);
+      })(window, document, "script", ML_SRC, "ml");
+      window.ml("account", ML_ACCOUNT);
+      var s = document.querySelector('script[src="' + ML_SRC + '"]');
+      var timer = window.setTimeout(function () { finish(false); }, LOAD_TIMEOUT_MS);
+      function finish(ok) {
+        if (mlState !== "loading") return;
+        window.clearTimeout(timer);
+        mlState = ok ? "loaded" : "failed";
+        var list = mlWaiters; mlWaiters = [];
+        list.forEach(function (w) { ok ? w.resolve() : w.reject(new Error("MailerLite failed")); });
+      }
+      if (s) {
+        s.addEventListener("load", function () { finish(true); });
+        s.addEventListener("error", function () { finish(false); });
+      } else {
+        finish(false);
+      }
+    });
+  }
+
+  function formReady(panel) {
+    return !!panel.querySelector(".ml-embedded form, .ml-embedded input[type=email]");
+  }
+
+  function waitForForm(panel, ms) {
+    if (formReady(panel)) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var done = false;
+      var mo = null;
+      var timer = window.setTimeout(function () { stop(formReady(panel)); }, ms);
+      function stop(ok) {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        if (mo) mo.disconnect();
+        resolve(ok);
+      }
+      if ("MutationObserver" in window) {
+        mo = new MutationObserver(function () { if (formReady(panel)) stop(true); });
+        mo.observe(panel, { childList: true, subtree: true });
+      }
+    });
+  }
+
+  function setState(panel, state) {
+    panel.setAttribute("data-state", state); // loading | ready | failed
+  }
+
+  function focusEmail(panel) {
+    var input = panel.querySelector(".ml-embedded input[type=email]");
+    if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } return true; }
+    return false;
+  }
+
+  function open(trigger, panel) {
+    panel.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    trigger.classList.add("is-open");
+    if (panel.getAttribute("data-state") === "ready" && formReady(panel)) {
+      focusEmail(panel);
+      return;
+    }
+    setState(panel, "loading");
+    loadMailerLite()
+      .then(function () { return waitForForm(panel, LOAD_TIMEOUT_MS); })
+      .then(function (ok) {
+        if (ok) {
+          setState(panel, "ready");
+        } else {
+          setState(panel, "failed");
+        }
+      })
+      .catch(function () { setState(panel, "failed"); });
+  }
+
+  function close(trigger, panel, returnFocus) {
+    panel.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.classList.remove("is-open");
+    if (returnFocus) trigger.focus();
+  }
+
+  triggers.forEach(function (trigger) {
+    var panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    if (!panel) return;
+    trigger.setAttribute("aria-expanded", "false");
+
+    trigger.addEventListener("click", function (e) {
+      // Let modified clicks (new tab, download, etc.) use the share link normally.
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (panel.hidden) open(trigger, panel); else close(trigger, panel, false);
+    });
+
+    var closeBtn = panel.querySelector(".soon-notify-close");
+    if (closeBtn) closeBtn.addEventListener("click", function () { close(trigger, panel, true); });
+
+    panel.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.stopPropagation(); close(trigger, panel, true); }
+    });
+    trigger.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) close(trigger, panel, true);
+    });
+  });
+})();

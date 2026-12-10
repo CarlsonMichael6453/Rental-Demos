@@ -36,7 +36,7 @@ The About section on the home page uses Michael’s studio copy (games and apps,
 
 ### Coming soon trailers (Azhurel and Apron Pocket)
 
-A “Coming soon” section sits on the home page directly after “Why a koi?” (before About), and as the first content row on `games.html`. The two titles are Azhurel and Apron Pocket. Each card has a small “Games & Apps” tag (no platform listed yet), a short “Coming soon.” line, a Notify me button that jumps to the Contact note form, and a media slot ready for a trailer.
+A “Coming soon” section sits on the home page directly after “Why a koi?” (before About), and as the first content row on `games.html`. The two titles are Azhurel and Apron Pocket. Each card has a small “Games & Apps” tag (no platform listed yet), a short “Coming soon.” line, a Notify me button, and a media slot ready for a trailer.
 
 To add a trailer later, put a poster image and an MP4 in a folder under `games/`, then add a `<video>` inside that card’s `.soon-media` in `sitepages.py` (`soon_card()`), for example:
 
@@ -49,6 +49,19 @@ To add a trailer later, put a poster image and an MP4 in a folder under `games/`
 Keep the existing `.soon-poster` fallback underneath the video. After editing the card markup, re-run `/workspace/koiflame-legal-build/build_all.sh` (or `sitepages.py`). `script.js` will autoplay the muted loop only when Easy read is off and the visitor has not requested reduced motion; otherwise the poster (or the placeholder art) is shown. Do not invent a genre, platform, or description until those are ready.
 
 When a title has its own page, see `games/README.md`.
+
+### “Notify me” signups (MailerLite)
+
+Each Coming soon card’s **Notify me** button is a link to that game’s hosted MailerLite share page (opens in a new tab). That link is the fallback when JavaScript is off or the embedded form fails.
+
+With JavaScript, clicking **Notify me** expands an inline panel under the card (`aria-expanded` / `aria-controls`) that holds that game’s MailerLite embedded form (`<div class="ml-embedded" data-form="…">`). The MailerLite universal script (account `2845921`) is loaded only on the first click, and only on pages that have these buttons (`index.html`, `games.html`). If the script or form does not appear within about 12 seconds, the panel shows the share-page link prominently. Close with the panel’s Close button, Escape, or a second click on Notify me.
+
+| Game | Embedded form (`data-form`) | Share page (fallback) |
+| --- | --- | --- |
+| Azhurel | `1lBGiS` | https://preview.mailerlite.io/forms/2845921/206506582257698179/share |
+| Apron Pocket | `ufUw3J` | https://preview.mailerlite.io/forms/2845921/206506662919407230/share |
+
+The card markup lives in `soon_card()` / `NOTIFY_FORMS` in `/workspace/koiflame-legal-build/sitepages.py`; the behavior is the “Notify me” block at the end of `script.js`; styles are the “inline Notify me signup panel” block in `styles.css`. MailerLite loads from `assets.mailerlite.com`, `assets.mlcdn.com`, and `groot.mailerlite.com`, and the forms include Google reCAPTCHA (`www.google.com/recaptcha`). The site sets no Content-Security-Policy. As of Dec 2026 the MailerLite forms are saved but not enabled until the koiflame.com sender domain is authenticated in MailerLite.
 
 ### Contact form (`NOTE_FORM_ACTION`)
 

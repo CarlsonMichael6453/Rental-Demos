@@ -21,7 +21,7 @@ When ready to publish: fill the remaining placeholders, delete the "Draft for re
 | # | Item | Where it appears |
 |---|------|------------------|
 | 1 | **Effective date / last updated** (set at publish) | top of all four pages |
-| 2 | **Email sign-up service** (Buttondown / Mailchimp / Formspree / other) and set `FORM_ACTION` in `script.js`. Name it in the privacy policy and check its data location and unsubscribe handling. | privacy |
+| 2 | **Email sign-up service.** The “Notify me” game launch signups now use **MailerLite** (named in the privacy policy; double opt-in, unsubscribe link in every email). Still open: the separate “Get updates” form on the home page (`FORM_ACTION` in `script.js` is empty, so it sends nothing), and checking MailerLite’s data location. The MailerLite forms include Google reCAPTCHA; consider mentioning that before publishing. | privacy |
 | 3 | **Analytics decision.** GoatCounter is off (`GOATCOUNTER_CODE` empty in `script.js`). If you turn it on, confirm the privacy page's description matches its current settings. | privacy |
 | 4 | **Third-party services / SDK list** for each game: crash reporting, analytics, backend/multiplayer service, sign-in provider (Apple/Google/Steam), ads (none planned), push notifications. The table in `privacy.html#sdks` is a placeholder. | privacy |
 | 5 | **Game names** and a link to each, minimum age per game (draft assumes 13+), in-app path for account deletion | delete-account, terms, privacy |

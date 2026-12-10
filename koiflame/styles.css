@@ -2145,3 +2145,133 @@ html[data-easy="1"] .soon-card h3 {
 html[data-easy="1"] .soon-status { color: #2A241D; font-size: 1.1rem; }
 html[data-easy="1"] a.soon-notify { text-decoration: none; }
 
+
+/* Coming soon: inline "Notify me" signup panel (MailerLite embedded form) */
+.soon-grid { align-items: start; }
+.soon-notify-panel[hidden] { display: none; }
+.soon-notify-panel {
+  border-top: 1px solid rgba(243, 235, 227, 0.1);
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(255, 106, 42, 0.08), transparent 55%),
+    rgba(10, 8, 12, 0.55);
+}
+.soon-notify-inner { padding: 1rem 1.1rem 1.15rem; }
+.soon-notify-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.soon-notify-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.soon-notify-close {
+  flex: none;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 235, 227, 0.28);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.soon-notify-close:hover { border-color: var(--gold); color: var(--gold); }
+.soon-notify-loading {
+  margin: 0 0 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.soon-notify-panel[data-state="ready"] .soon-notify-loading,
+.soon-notify-panel[data-state="failed"] .soon-notify-loading { display: none; }
+.soon-notify-fallback {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.soon-notify-panel[data-state="failed"] .soon-notify-fallback {
+  padding: 0.7rem 0.85rem;
+  border: 1px dashed rgba(224, 176, 86, 0.55);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.soon-notify.is-open { border-color: var(--gold); }
+
+/* MailerLite form: keep its readable light card, framed to fit the dark card */
+.soon-ml { width: 100%; }
+.soon-ml .ml-form-embedContainer { width: 100% !important; }
+.soon-ml .ml-form-embedWrapper {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(224, 176, 86, 0.35) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.soon-ml .ml-form-embedBody,
+.soon-ml .ml-form-successBody { padding: 18px 16px !important; }
+.soon-ml .ml-form-embedContent { margin: 0 0 10px !important; }
+.soon-ml .ml-form-embedContent h4 {
+  font-family: var(--font-display) !important;
+  font-style: italic;
+  font-weight: 600 !important;
+  font-size: 1.45rem !important;
+  line-height: 1.2 !important;
+  color: #2A1A10 !important;
+}
+.soon-ml .ml-form-embedContent p { font-size: 0.95rem !important; }
+.soon-ml .form-control { font-size: 1rem !important; min-height: 2.75rem; }
+.soon-ml .ml-form-recaptcha { float: none !important; max-width: 100%; }
+.soon-ml .ml-form-embedSubmit button.primary {
+  background: linear-gradient(100deg, #E0B056 0%, #FF8A3D 45%, #FF6A2A 100%) !important;
+  color: #1A0E08 !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  min-height: 2.75rem;
+}
+
+/* Easy read: flat, high-contrast frame; the form itself stays light */
+html[data-easy="1"] .soon-notify-panel {
+  background: #FBF8F2;
+  border-top: 2px solid rgba(21, 18, 14, 0.45);
+}
+html[data-easy="1"] .soon-notify-title {
+  color: #0A4A8F;
+  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+html[data-easy="1"] .soon-notify-close {
+  border: 2px solid #15120E;
+  color: #15120E;
+  background: #fff;
+  font-size: 1rem;
+  min-height: 2.6rem;
+}
+html[data-easy="1"] .soon-notify-loading,
+html[data-easy="1"] .soon-notify-fallback { color: #2A241D; font-size: 1.05rem; }
+html[data-easy="1"] .soon-ml .ml-form-embedWrapper {
+  border: 2px solid #15120E !important;
+  box-shadow: none;
+}
+html[data-easy="1"] .soon-ml .ml-form-embedContent h4 {
+  font-family: var(--font-sans) !important;
+  font-style: normal;
+  font-weight: 700 !important;
+  color: #15120E !important;
+}
+html[data-easy="1"] .soon-ml .ml-form-embedSubmit button.primary {
+  background: #14354A !important;
+  color: #fff !important;
+}
+.soon-notify-fallback-failed { display: none; }
+.soon-notify-panel[data-state="failed"] .soon-notify-fallback-failed { display: inline; }
+.soon-notify-panel[data-state="failed"] .soon-notify-fallback-ok { display: none; }
