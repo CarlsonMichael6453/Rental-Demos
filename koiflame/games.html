@@ -191,34 +191,12 @@
         </header>
         <div class="soon-grid">
           <article class="soon-card" data-title="Azhurel">
-            <div class="soon-media">
-              <!-- Trailer slot: add a muted loop video here when one is ready.
-                   See the site README (Coming soon trailers). Example:
-              <video class="soon-video" muted loop playsinline preload="metadata" poster="games/azhurel/poster.jpg">
-                <source src="games/azhurel/trailer.mp4" type="video/mp4">
-              </video>
-              -->
-              <div class="soon-poster">
-            <svg class="soon-poster-art" viewBox="0 0 640 400" focusable="false" aria-hidden="true">
-              <defs>
-      <radialGradient id="soon-ember-azhurel" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#FF8A3D" stop-opacity="0.28"/>
-        <stop offset="100%" stop-color="#FF8A3D" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="soon-wash-azhurel" cx="72%" cy="18%" r="65%">
-        <stop offset="0%" stop-color="#FF6A2A" stop-opacity="0.2"/>
-        <stop offset="100%" stop-color="#100C12" stop-opacity="0"/>
-      </radialGradient>
-              </defs>
-              <rect width="640" height="400" fill="#100C12"/>
-              <rect width="640" height="400" fill="url(#soon-wash-azhurel)"/>
-      <path fill="none" stroke="#E0B056" stroke-opacity=".3" stroke-width="2" d="M-20 210 C 80 180, 140 120, 240 150 S 380 260, 460 160 S 600 70, 680 100"/>
-      <path fill="none" stroke="#FF6A2A" stroke-opacity=".26" stroke-width="1.6" d="M-20 250 C 120 220, 180 160, 280 190 S 420 300, 520 200 S 620 120, 680 150"/>
-      <circle cx="520" cy="90" r="70" fill="url(#soon-ember-azhurel)"/>
-            </svg>
-                <p class="soon-poster-title">Azhurel</p>
-                <p class="soon-slot-label">Trailer coming later</p>
-              </div>
+            <div class="soon-media soon-media-trailer">
+              <a class="trailer-launch" href="games/azhurel/trailer.mp4" data-trailer-dialog="trailer-azhurel" aria-haspopup="dialog">
+                <img class="trailer-poster" src="games/azhurel/poster.jpg" width="1280" height="800" alt="" decoding="async">
+                <span class="trailer-play"><svg class="trailer-play-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Play trailer</span></span>
+                <span class="sr-only">Play the Azhurel trailer</span>
+              </a>
             </div>
             <div class="soon-body">
               <p class="soon-tag">Games &amp; Apps</p>
@@ -241,12 +219,8 @@
           </article>
           <article class="soon-card" data-title="Apron Pocket">
             <div class="soon-media">
-              <!-- Trailer slot: add a muted loop video here when one is ready.
-                   See the site README (Coming soon trailers). Example:
-              <video class="soon-video" muted loop playsinline preload="metadata" poster="games/apron-pocket/poster.jpg">
-                <source src="games/apron-pocket/trailer.mp4" type="video/mp4">
-              </video>
-              -->
+              <!-- Trailer slot: add a trailer here when one is ready.
+                   See the site README (Coming soon trailers). -->
               <div class="soon-poster">
             <svg class="soon-poster-art" viewBox="0 0 640 400" focusable="false" aria-hidden="true">
               <defs>
@@ -290,6 +264,18 @@
           </article>
         </div>
       </div>
+      <dialog class="trailer-dialog" id="trailer-azhurel" aria-labelledby="trailer-azhurel-title">
+        <div class="trailer-dialog-inner">
+          <div class="trailer-dialog-bar">
+            <p class="trailer-dialog-title" id="trailer-azhurel-title">Azhurel trailer</p>
+            <button type="button" class="trailer-close">Close</button>
+          </div>
+          <video class="trailer-video" controls playsinline preload="none" poster="games/azhurel/trailer-poster.jpg" width="1080" height="1920">
+            <source src="games/azhurel/trailer.mp4" type="video/mp4">
+            <a href="games/azhurel/trailer.mp4">Download the Azhurel trailer (MP4)</a>
+          </video>
+        </div>
+      </dialog>
     </section>
 
     <section id="apps" class="section" aria-labelledby="apps-h">

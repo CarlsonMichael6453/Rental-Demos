@@ -187,36 +187,52 @@ const GOATCOUNTER_CODE = "";
     }
   }
 
-  // Coming soon trailers: muted autoplay loop only when a <video> is present,
-  // Easy read is off, and the visitor has not requested reduced motion.
-  function soonShouldPlay() {
-    var easy = document.documentElement.getAttribute("data-easy") === "1";
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return !easy && !reduce;
-  }
-  function syncSoonVideos() {
-    var play = soonShouldPlay();
-    document.querySelectorAll(".soon-media").forEach(function (media) {
-      var video = media.querySelector("video.soon-video");
-      if (!video) return;
-      media.classList.add("has-video");
-      video.muted = true;
-      video.loop = true;
-      video.playsInline = true;
-      if (play) {
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      } else {
-        video.pause();
-        try { video.currentTime = 0; } catch (e) {}
-      }
+  /* ============================================================
+     Coming soon trailer (Azhurel): click-to-play lightbox.
+     The "Play trailer" link points at the MP4, which is the no-JS path.
+     With JS and <dialog> support, the click opens the dialog and starts
+     playback on that same click (with sound; the visitor asked for it).
+     Close with the Close button, Escape, or a click on the backdrop.
+     Playback pauses and focus returns to the "Play trailer" link.
+     ============================================================ */
+  (function () {
+    var launches = Array.prototype.slice.call(document.querySelectorAll("a.trailer-launch[data-trailer-dialog]"));
+    if (!launches.length || typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
+
+    launches.forEach(function (launch) {
+      var dialog = document.getElementById(launch.getAttribute("data-trailer-dialog"));
+      if (!dialog) return;
+      var video = dialog.querySelector("video");
+      var closeBtn = dialog.querySelector(".trailer-close");
+
+      launch.addEventListener("click", function (e) {
+        // Let modified clicks (new tab, download, etc.) open the video file normally.
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        dialog.showModal();
+        if (video) {
+          var p = video.play();
+          if (p && p.catch) p.catch(function () { /* blocked: the controls are there */ });
+        }
+        if (closeBtn) closeBtn.focus();
+      });
+
+      if (closeBtn) closeBtn.addEventListener("click", function () { dialog.close(); });
+
+      // Backdrop click: the dialog element itself only receives clicks outside its content.
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) dialog.close();
+      });
+
+      dialog.addEventListener("close", function () {
+        if (video) {
+          video.pause();
+          try { video.currentTime = 0; } catch (err) {}
+        }
+        launch.focus();
+      });
     });
-  }
-  syncSoonVideos();
-  window.addEventListener("kf-easy-change", syncSoonVideos);
-  var soonMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (soonMotion.addEventListener) soonMotion.addEventListener("change", syncSoonVideos);
-  else if (soonMotion.addListener) soonMotion.addListener(syncSoonVideos);
+  })();
 
   // Gentle ember float (skipped when the user prefers reduced motion)
   const canvas = document.getElementById("embers");

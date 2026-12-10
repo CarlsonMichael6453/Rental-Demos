@@ -11,7 +11,7 @@ games/
     ...assets
 ```
 
-Azhurel and Apron Pocket already appear on Coming soon cards (home page after “Why a koi?”, and at the top of `games.html`). Don’t invent genre, platform, dates, or lore for them. Trailer files can live in a slug folder here (`games/azhurel/poster.jpg` and `trailer.mp4`, same for `apron-pocket`); see the site README, “Coming soon trailers,” for the markup to add in `sitepages.py`.
+Azhurel and Apron Pocket already appear on Coming soon cards (home page after “Why a koi?”, and at the top of `games.html`). Don’t invent genre, platform, dates, or lore for them. Trailer files live in a slug folder here (Azhurel: `games/azhurel/trailer.mp4`, `poster.jpg`, `trailer-poster.jpg`; `apron-pocket` later); see the site README, “Coming soon trailers,” for the markup to add in `sitepages.py`.
 
 When a game has its own page, point the card at `games/the-game-slug/`.
 

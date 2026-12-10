@@ -944,20 +944,6 @@ p.placeholder {
   text-transform: uppercase;
   color: rgba(244, 235, 221, 0.72);
 }
-.soon-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  background: #100C12;
-}
-.soon-media.has-video .soon-poster { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .soon-media.has-video .soon-video { display: none; }
-  .soon-media.has-video .soon-poster { display: flex; }
-}
 .soon-body {
   display: flex;
   flex-direction: column;
@@ -2081,9 +2067,6 @@ html[data-easy="1"] .legend-copy h2 {
 html[data-easy="1"] .legend-copy p,
 html[data-easy="1"] .legend-copy p:last-child { color: #2A241D; font-size: 1.15rem; }
 
-/* Coming soon cards: keep the media slot visible (unlike .game-art). Never autoplay. */
-html[data-easy="1"] .soon-video { display: none !important; }
-html[data-easy="1"] .soon-media.has-video .soon-poster { display: flex !important; }
 html[data-easy="1"] .soon-card {
   background: #fff;
   border: 2px solid rgba(21, 18, 14, 0.45);
@@ -2310,4 +2293,140 @@ html[data-easy="1"] .updates-signup-fallback { color: #2A241D; font-size: 1.05re
 html[data-easy="1"] .updates-signup[data-state="failed"] .updates-signup-fallback {
   border: 2px dashed #6A4300;
   color: #15120E;
+}
+
+/* Coming soon: Azhurel trailer. The card shows the poster with a "Play trailer" pill;
+   the link opens the MP4 directly without JS, or the lightbox <dialog> with JS. Never autoplays on load. */
+.trailer-launch {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.trailer-launch:hover { text-decoration: none; }
+.trailer-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.trailer-play {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 1rem 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 176, 86, 0.75);
+  background: linear-gradient(180deg, var(--flame-hot), var(--flame) 60%, #E24A1A);
+  color: #1A0C0A;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.trailer-play-icon { width: 1.05rem; height: 1.05rem; flex: none; }
+.trailer-launch:hover .trailer-play { filter: brightness(1.08); }
+.trailer-launch:focus-visible { outline: none; }
+.trailer-launch:focus-visible .trailer-play { outline: 3px solid #FFF4DC; outline-offset: 3px; }
+
+/* Lightbox */
+.trailer-dialog {
+  padding: 0;
+  border: 1px solid rgba(224, 176, 86, 0.55);
+  border-radius: 16px;
+  background: #0C0A0E;
+  color: var(--ink);
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.trailer-dialog::backdrop {
+  background: rgba(6, 4, 8, 0.82);
+  backdrop-filter: blur(4px);
+}
+.trailer-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 1.5rem);
+}
+.trailer-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.7rem 0.6rem 1rem;
+}
+.trailer-dialog-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.trailer-close {
+  flex: none;
+  min-height: 2.4rem;
+  padding: 0.3rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 235, 227, 0.3);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.trailer-close:hover { border-color: var(--gold); color: var(--gold); }
+.trailer-video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, calc((100dvh - 6rem) * 9 / 16));
+  max-height: calc(100dvh - 6rem);
+  aspect-ratio: 9 / 16;
+  background: #05040A;
+  margin: 0 auto;
+}
+
+/* Easy read: high-contrast pill and lightbox */
+html[data-easy="1"] .trailer-play {
+  background: #14354A;
+  color: #FFFFFF;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 2px #14354A;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+html[data-easy="1"] .trailer-launch:focus-visible .trailer-play { outline: 4px solid #FFB000; outline-offset: 3px; }
+html[data-easy="1"] .trailer-dialog {
+  background: #FFFFFF;
+  color: #15120E;
+  border: 3px solid #15120E;
+  box-shadow: none;
+}
+html[data-easy="1"] .trailer-dialog::backdrop { background: rgba(255, 255, 255, 0.85); backdrop-filter: none; }
+html[data-easy="1"] .trailer-dialog-title {
+  color: #15120E;
+  font-size: 1rem;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+html[data-easy="1"] .trailer-close {
+  border: 2px solid #15120E;
+  color: #15120E;
+  font-weight: 700;
+  font-size: 1rem;
+  min-height: 2.8rem;
 }
