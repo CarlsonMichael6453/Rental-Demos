@@ -21,7 +21,7 @@ When ready to publish: fill the remaining placeholders, delete the "Draft for re
 | # | Item | Where it appears |
 |---|------|------------------|
 | 1 | **Effective date / last updated** (set at publish) | top of all four pages |
-| 2 | **Email sign-up service.** The “Notify me” game launch signups now use **MailerLite** (named in the privacy policy; double opt-in, unsubscribe link in every email). Still open: the separate “Get updates” form on the home page (`FORM_ACTION` in `script.js` is empty, so it sends nothing), and checking MailerLite’s data location. The MailerLite forms include Google reCAPTCHA; consider mentioning that before publishing. | privacy |
+| 2 | **Email sign-up service.** The “Notify me” game launch signups now use **MailerLite** (named in the privacy policy; double opt-in, unsubscribe link in every email). The home page “Get updates” signup now uses MailerLite too. Still open: checking MailerLite’s data location. | privacy |
 | 3 | **Analytics decision.** GoatCounter is off (`GOATCOUNTER_CODE` empty in `script.js`). If you turn it on, confirm the privacy page's description matches its current settings. | privacy |
 | 4 | **Third-party services / SDK list** for each game: crash reporting, analytics, backend/multiplayer service, sign-in provider (Apple/Google/Steam), ads (none planned), push notifications. The table in `privacy.html#sdks` is a placeholder. | privacy |
 | 5 | **Game names** and a link to each, minimum age per game (draft assumes 13+), in-app path for account deletion | delete-account, terms, privacy |
@@ -54,7 +54,7 @@ When ready to publish: fill the remaining placeholders, delete the "Draft for re
 
 - No Google Fonts or other third-party requests in `index.html`, `404.html`, or the legal pages. Fonts are self-hosted. (The only external URL in the code is the optional GoatCounter script, which loads only if `GOATCOUNTER_CODE` is set.)
 - The site sets no cookies of its own.
-- The sign-up form sends nothing while `FORM_ACTION` is empty.
+- The old home “Get updates” form (empty `FORM_ACTION`) was replaced by the MailerLite “KoiFlame – Get updates” embedded form; its code was removed from `script.js`.
 
 ## 6. Web design business and Easy read (added)
 

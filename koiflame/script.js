@@ -37,12 +37,6 @@
    KoiFlame site config — edit these when you're ready
    ============================================================ */
 
-// FORM_ACTION: paste your Formspree, Buttondown, or Mailchimp
-// form endpoint here (for example "https://formspree.io/f/xxxxxxxx").
-// Leave it as an empty string until the form is hooked up.
-// While empty, submitting shows "Signups open soon" and sends no data.
-const FORM_ACTION = "";
-
 // NOTE_FORM_ACTION: the "Leave us a note" form on the Contact section.
 // Uses FormSubmit (https://formsubmit.co) with no account. The AJAX URL is
 // used when JavaScript is available; NOTE_FORM_FALLBACK is the plain POST
@@ -118,47 +112,6 @@ const GOATCOUNTER_CODE = "";
       event.preventDefault();
     });
   });
-
-  // Signup form
-  const form = document.getElementById("signup-form");
-  const status = document.getElementById("signup-status");
-  if (form && status) {
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const email = (form.elements.email && form.elements.email.value || "").trim();
-
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        status.hidden = false;
-        status.textContent = "Please enter a valid email address.";
-        return;
-      }
-
-      if (!FORM_ACTION) {
-        status.hidden = false;
-        status.textContent = "Signups open soon.";
-        return;
-      }
-
-      status.hidden = false;
-      status.textContent = "Sending…";
-      const body = new FormData(form);
-      try {
-        const response = await fetch(FORM_ACTION, {
-          method: "POST",
-          body,
-          headers: { Accept: "application/json" },
-        });
-        if (response.ok) {
-          form.reset();
-          status.textContent = "Thanks — you're on the list.";
-        } else {
-          status.textContent = "Something went wrong. Please try again in a moment.";
-        }
-      } catch (err) {
-        status.textContent = "Something went wrong. Please try again in a moment.";
-      }
-    });
-  }
 
   // "Leave us a note" contact form (FormSubmit; see NOTE_FORM_ACTION)
   const noteForm = document.getElementById("note-form");
@@ -344,17 +297,11 @@ const GOATCOUNTER_CODE = "";
 })();
 
 /* ============================================================
-   "Notify me" on the Coming soon cards (Azhurel, Apron Pocket).
-   Each button is a real link to that game's hosted MailerLite share page
-   (target=_blank), which is the no-JS / failure fallback.
-   With JS: the click expands an inline panel in the card that holds that
-   game's MailerLite embedded form. The MailerLite universal script is only
-   loaded on the first click, and only on pages that have these buttons.
+   MailerLite loader (shared by the "Notify me" panels and the
+   "Get updates" signup). The universal script is injected only when
+   a form is about to be shown, never on page load.
    ============================================================ */
 (function () {
-  var triggers = Array.prototype.slice.call(document.querySelectorAll("a.soon-notify[aria-controls]"));
-  if (!triggers.length) return;
-
   var ML_ACCOUNT = "2845921";
   var ML_SRC = "https://assets.mailerlite.com/js/universal.js";
   var LOAD_TIMEOUT_MS = 12000;
@@ -417,6 +364,53 @@ const GOATCOUNTER_CODE = "";
     });
   }
 
+  window.kfMailerLite = {
+    load: loadMailerLite,
+    waitForForm: waitForForm,
+    // Resolves true once a MailerLite form has rendered inside root, false if it failed.
+    ensureForm: function (root) {
+      return loadMailerLite()
+        .then(function () { return waitForForm(root, LOAD_TIMEOUT_MS); })
+        .then(function (ok) { if (ok) styleButtons(root); return ok; })
+        .catch(function () { return false; });
+    }
+  };
+
+  // MailerLite injects a <style> after ours with an ID-level selector
+  // (#mlb2-… .ml-form-embedSubmit button { background-color:#000 !important }),
+  // so set the site button colors inline with !important, which wins over it.
+  function styleButtons(root) {
+    var easy = document.documentElement.getAttribute("data-easy") === "1";
+    root.querySelectorAll(".ml-embedded .ml-form-embedSubmit button.primary").forEach(function (btn) {
+      if (easy) {
+        btn.style.setProperty("background", "#14354A", "important");
+        btn.style.setProperty("color", "#ffffff", "important");
+        btn.style.setProperty("border", "2px solid #14354A", "important");
+      } else {
+        btn.style.setProperty("background", "linear-gradient(100deg, #E0B056 0%, #FF8A3D 45%, #FF6A2A 100%)", "important");
+        btn.style.setProperty("color", "#1A0E08", "important");
+        btn.style.setProperty("border", "none", "important");
+      }
+      btn.style.setProperty("border-radius", "999px", "important");
+    });
+  }
+  window.addEventListener("kf-easy-change", function () {
+    document.querySelectorAll(".ml-embedded").forEach(function (m) { styleButtons(m.parentNode || m); });
+  });
+})();
+
+/* ============================================================
+   "Notify me" on the Coming soon cards (Azhurel, Apron Pocket).
+   Each button is a real link to that game's hosted MailerLite share page
+   (target=_blank), which is the no-JS / failure fallback.
+   With JS: the click expands an inline panel in the card that holds that
+   game's MailerLite embedded form. The MailerLite universal script (shared
+   loader above) is only loaded on the first click.
+   ============================================================ */
+(function () {
+  var triggers = Array.prototype.slice.call(document.querySelectorAll("a.soon-notify[aria-controls]"));
+  if (!triggers.length) return;
+
   function setState(panel, state) {
     panel.setAttribute("data-state", state); // loading | ready | failed
   }
@@ -436,8 +430,7 @@ const GOATCOUNTER_CODE = "";
       return;
     }
     setState(panel, "loading");
-    loadMailerLite()
-      .then(function () { return waitForForm(panel, LOAD_TIMEOUT_MS); })
+    window.kfMailerLite.ensureForm(panel)
       .then(function (ok) {
         if (ok) {
           setState(panel, "ready");
@@ -477,4 +470,50 @@ const GOATCOUNTER_CODE = "";
       if (e.key === "Escape" && !panel.hidden) close(trigger, panel, true);
     });
   });
+})();
+
+/* ============================================================
+   "Get updates" signup on the home page (MailerLite form aGXyno).
+   Until the embedded form is ready, a tidy placeholder button links to the
+   hosted MailerLite share page (also the no-JS fallback). MailerLite loads
+   when the section comes within ~600px of the viewport, or right away if
+   the placeholder button is clicked. If it fails, the button becomes the
+   share-page link again and a short note explains why.
+   ============================================================ */
+(function () {
+  var slot = document.getElementById("updates-signup");
+  if (!slot || !window.kfMailerLite) return;
+  var open = slot.querySelector(".updates-signup-open");
+  var started = false;
+
+  function setState(s) { slot.setAttribute("data-state", s); }
+
+  function start() {
+    if (started) return;
+    started = true;
+    setState("loading");
+    window.kfMailerLite.ensureForm(slot).then(function (ok) {
+      setState(ok ? "ready" : "failed");
+    });
+  }
+
+  if (open) {
+    open.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (slot.getAttribute("data-state") === "failed") return; // follow the share link
+      e.preventDefault();
+      start();
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { io.disconnect(); start(); }
+      });
+    }, { rootMargin: "600px 0px" });
+    io.observe(slot);
+  } else {
+    start();
+  }
 })();

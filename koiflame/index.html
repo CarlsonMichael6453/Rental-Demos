@@ -43,6 +43,19 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
   <script>
     /* Easy read: apply the saved choice before first paint. Keep in sync with script.js. */
     (function () {
@@ -57,6 +70,10 @@
       } catch (e) { /* storage blocked: normal mode */ }
     })();
   </script>
+  <!-- Without JavaScript the scroll-reveal never runs; show those sections anyway. -->
+  <noscript>
+    <style>.reveal { opacity: 1 !important; transform: none !important; }</style>
+  </noscript>
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -304,7 +321,7 @@
                   <button type="button" class="soon-notify-close" aria-label="Close the Azhurel signup form">Close</button>
                 </div>
                 <p class="soon-notify-loading" role="status">Loading the signup form…</p>
-                <div class="ml-embedded soon-ml" data-form="1lBGiS"></div>
+                <div class="ml-embedded kf-ml soon-ml" data-form="1lBGiS"></div>
                 <p class="soon-notify-fallback"><span class="soon-notify-fallback-ok">Prefer a separate page? </span><span class="soon-notify-fallback-failed">The signup form didn’t load here. </span><a href="https://preview.mailerlite.io/forms/2845921/206506582257698179/share" target="_blank" rel="noopener">Open the Azhurel signup form<span class="sr-only"> (opens in a new tab)</span></a>.</p>
               </div>
             </div>
@@ -353,7 +370,7 @@
                   <button type="button" class="soon-notify-close" aria-label="Close the Apron Pocket signup form">Close</button>
                 </div>
                 <p class="soon-notify-loading" role="status">Loading the signup form…</p>
-                <div class="ml-embedded soon-ml" data-form="ufUw3J"></div>
+                <div class="ml-embedded kf-ml soon-ml" data-form="ufUw3J"></div>
                 <p class="soon-notify-fallback"><span class="soon-notify-fallback-ok">Prefer a separate page? </span><span class="soon-notify-fallback-failed">The signup form didn’t load here. </span><a href="https://preview.mailerlite.io/forms/2845921/206506662919407230/share" target="_blank" rel="noopener">Open the Apron Pocket signup form<span class="sr-only"> (opens in a new tab)</span></a>.</p>
               </div>
             </div>
@@ -373,7 +390,7 @@
       </div>
     </section>
 
-                                    <section id="games" class="section games reveal">
+    <section id="games" class="section games reveal">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow">Games &amp; Apps</p>
@@ -405,24 +422,23 @@
         <h2>Be the first to hear when there’s news.</h2>
         <p class="lede">Occasional notes on what’s in development — not a weekly newsletter.</p>
 
-        <!--
-          SIGNUP FORM
-          Set FORM_ACTION in script.js (Formspree, Buttondown, or Mailchimp).
-          Until that value is set, this form does not send data anywhere.
-        -->
-        <form class="signup" id="signup-form" action="#" method="post" novalidate>
-          <label class="sr-only" for="signup-email">Email address</label>
-          <div class="signup-row">
-            <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@email.com" inputmode="email">
-            <button class="btn btn-primary" type="submit">Notify me</button>
+        <!-- Email signup: MailerLite embedded form "KoiFlame – Get updates" (account 2845921, data-form aGXyno).
+             The button below is the no-JS / failure fallback (hosted MailerLite share page).
+             script.js loads MailerLite lazily when this section nears the viewport or the button is clicked. -->
+        <div class="updates-signup" id="updates-signup" data-state="idle">
+          <div class="updates-signup-placeholder">
+            <a class="btn btn-primary updates-signup-open" href="https://preview.mailerlite.io/forms/2845921/206508092256421645/share" target="_blank" rel="noopener">Get updates<span class="sr-only"> (opens the email signup form)</span></a>
+            <p class="updates-signup-hint">Email signup. We’ll send a confirmation email first, and every email has an unsubscribe link.</p>
           </div>
-          <p class="form-status" id="signup-status" role="status" aria-live="polite" hidden></p>
-        </form>
+          <p class="updates-signup-loading" role="status">Loading the signup form…</p>
+          <div class="ml-embedded kf-ml updates-ml" data-form="aGXyno"></div>
+          <p class="updates-signup-fallback"><span class="updates-signup-fallback-failed">The signup form didn’t load here. </span><a href="https://preview.mailerlite.io/forms/2845921/206508092256421645/share" target="_blank" rel="noopener">Open the KoiFlame updates signup form<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+        </div>
         </div>
       </div>
     </section>
 
-                                                            <section id="contact" class="section contact reveal">
+    <section id="contact" class="section contact reveal">
       <div class="wrap">
         <div class="prose">
         <p class="eyebrow">Contact</p>

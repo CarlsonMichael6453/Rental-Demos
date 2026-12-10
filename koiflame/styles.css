@@ -991,27 +991,6 @@ p.placeholder {
 .soon-notify { margin-top: 0.95rem; }
 
 
-/* Signup */
-.signup { margin-top: 0.5rem; }
-.signup-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-.signup-row input {
-  flex: 1 1 16rem;
-  min-height: 2.85rem;
-  padding: 0.65rem 1rem;
-  border-radius: 999px;
-  border: 1px solid rgba(243, 235, 227, 0.16);
-  background: rgba(20, 16, 24, 0.8);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1rem;
-}
-.signup-row input::placeholder { color: var(--ink-dim); }
-.signup-row input:hover { border-color: rgba(224, 176, 86, 0.35); }
-.signup-row button { flex: 0 0 auto; }
 .form-status {
   margin: 0.9rem 0 0;
   color: var(--gold);
@@ -1223,7 +1202,6 @@ p.placeholder {
   .lockup-sm { font-size: 1.48rem; }
   .lockup-sm .lockup-fish { height: 2.35rem; }
   .section { padding: 4rem 0; }
-  .signup-row button { width: 100%; }
 }
 @media (max-width: 380px) {
   .lockup-sm { font-size: 1.28rem; }
@@ -1970,8 +1948,6 @@ html[data-easy="1"] .placeholder,
 html[data-easy="1"] .panel-placeholder { border-color: #6A4300; background: #FFF4D6; color: #4A3000; }
 html[data-easy="1"] p.placeholder,
 html[data-easy="1"] .placeholder-note { color: #4A3000; font-size: 1rem; }
-html[data-easy="1"] .signup-row input { background: #fff; color: #15120E; border: 2px solid #15120E; font-size: 1.1rem; }
-html[data-easy="1"] .signup-row input::placeholder { color: #4B443B; }
 html[data-easy="1"] .form-status { color: #0A4A8F; font-weight: 600; }
 html[data-easy="1"] .contact-mail { color: #0A4A8F; font-size: 1.4rem; text-decoration: underline; }
 html[data-easy="1"] .steps li::before { border: 2px solid #14354A; color: #14354A; background: #fff; }
@@ -2205,9 +2181,9 @@ html[data-easy="1"] a.soon-notify { text-decoration: none; }
 .soon-notify.is-open { border-color: var(--gold); }
 
 /* MailerLite form: keep its readable light card, framed to fit the dark card */
-.soon-ml { width: 100%; }
-.soon-ml .ml-form-embedContainer { width: 100% !important; }
-.soon-ml .ml-form-embedWrapper {
+.kf-ml { width: 100%; }
+.kf-ml .ml-form-embedContainer { width: 100% !important; }
+.kf-ml .ml-form-embedWrapper {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -2216,10 +2192,10 @@ html[data-easy="1"] a.soon-notify { text-decoration: none; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
-.soon-ml .ml-form-embedBody,
-.soon-ml .ml-form-successBody { padding: 18px 16px !important; }
-.soon-ml .ml-form-embedContent { margin: 0 0 10px !important; }
-.soon-ml .ml-form-embedContent h4 {
+.kf-ml .ml-form-embedBody,
+.kf-ml .ml-form-successBody { padding: 18px 16px !important; }
+.kf-ml .ml-form-embedContent { margin: 0 0 10px !important; }
+.kf-ml .ml-form-embedContent h4 {
   font-family: var(--font-display) !important;
   font-style: italic;
   font-weight: 600 !important;
@@ -2227,10 +2203,10 @@ html[data-easy="1"] a.soon-notify { text-decoration: none; }
   line-height: 1.2 !important;
   color: #2A1A10 !important;
 }
-.soon-ml .ml-form-embedContent p { font-size: 0.95rem !important; }
-.soon-ml .form-control { font-size: 1rem !important; min-height: 2.75rem; }
-.soon-ml .ml-form-recaptcha { float: none !important; max-width: 100%; }
-.soon-ml .ml-form-embedSubmit button.primary {
+.kf-ml .ml-form-embedContent p { font-size: 0.95rem !important; }
+.kf-ml .form-control { font-size: 1rem !important; min-height: 2.75rem; }
+.kf-ml .ml-form-recaptcha { float: none !important; max-width: 100%; }
+.kf-ml .ml-form-embedSubmit button.primary {
   background: linear-gradient(100deg, #E0B056 0%, #FF8A3D 45%, #FF6A2A 100%) !important;
   color: #1A0E08 !important;
   border-radius: 999px !important;
@@ -2258,20 +2234,80 @@ html[data-easy="1"] .soon-notify-close {
 }
 html[data-easy="1"] .soon-notify-loading,
 html[data-easy="1"] .soon-notify-fallback { color: #2A241D; font-size: 1.05rem; }
-html[data-easy="1"] .soon-ml .ml-form-embedWrapper {
+html[data-easy="1"] .kf-ml .ml-form-embedWrapper {
   border: 2px solid #15120E !important;
   box-shadow: none;
 }
-html[data-easy="1"] .soon-ml .ml-form-embedContent h4 {
+html[data-easy="1"] .kf-ml .ml-form-embedContent h4 {
   font-family: var(--font-sans) !important;
   font-style: normal;
   font-weight: 700 !important;
   color: #15120E !important;
 }
-html[data-easy="1"] .soon-ml .ml-form-embedSubmit button.primary {
+html[data-easy="1"] .kf-ml .ml-form-embedSubmit button.primary {
   background: #14354A !important;
   color: #fff !important;
 }
 .soon-notify-fallback-failed { display: none; }
 .soon-notify-panel[data-state="failed"] .soon-notify-fallback-failed { display: inline; }
 .soon-notify-panel[data-state="failed"] .soon-notify-fallback-ok { display: none; }
+
+/* Home "Get updates" signup (MailerLite embedded form) */
+.updates-signup { margin-top: 1.4rem; }
+.updates-signup-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid rgba(224, 176, 86, 0.35);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(255, 106, 42, 0.10), transparent 60%),
+    rgba(20, 16, 24, 0.7);
+}
+.updates-signup-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.updates-signup-loading {
+  display: none;
+  margin: 0.6rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.updates-signup[data-state="loading"] .updates-signup-loading { display: block; }
+.updates-signup[data-state="ready"] .updates-signup-placeholder,
+.updates-signup[data-state="ready"] .updates-signup-loading { display: none; }
+.updates-signup .updates-ml { margin-top: 0; }
+.updates-signup-fallback {
+  display: none;
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.updates-signup[data-state="ready"] .updates-signup-fallback { display: block; }
+.updates-signup-fallback-failed { display: none; }
+.updates-signup[data-state="failed"] .updates-signup-fallback {
+  display: block;
+  margin-top: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px dashed rgba(224, 176, 86, 0.55);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.updates-signup[data-state="failed"] .updates-signup-fallback-failed { display: inline; }
+
+/* Easy read */
+html[data-easy="1"] .updates-signup-placeholder {
+  background: #fff;
+  border: 2px solid #15120E;
+}
+html[data-easy="1"] .updates-signup-hint,
+html[data-easy="1"] .updates-signup-loading,
+html[data-easy="1"] .updates-signup-fallback { color: #2A241D; font-size: 1.05rem; }
+html[data-easy="1"] .updates-signup[data-state="failed"] .updates-signup-fallback {
+  border: 2px dashed #6A4300;
+  color: #15120E;
+}

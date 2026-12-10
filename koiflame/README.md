@@ -76,16 +76,13 @@ JavaScript sends the note with `fetch` and shows a success or error message on t
 
 **First submission:** FormSubmit will send a one-time activation email to `hello@koiflame.com`. Click that link (it forwards to Yahoo) or notes will not arrive. To use Formspree later, change both constants to the Formspree endpoint.
 
-### Email signup (`FORM_ACTION`)
+### “Get updates” signup (MailerLite)
 
+The home page Updates section (“Be the first to hear when there’s news.”) uses the MailerLite embedded form “KoiFlame – Get updates” (account `2845921`, `data-form="aGXyno"`, group “KoiFlame updates”, double opt-in, email only).
 
-The form UI is live, but there is no backend yet. In `script.js`, at the top:
+Until the embedded form is ready, the slot shows a tidy placeholder: a **Get updates** button that links to the hosted share page, https://preview.mailerlite.io/forms/2845921/206508092256421645/share (opens in a new tab). That link is also the no-JS fallback. With JavaScript, `script.js` loads the shared MailerLite loader when the section comes within about 600px of the viewport, or immediately if the placeholder button is clicked, so there are no MailerLite requests on page load while the section is far down the page. If the form fails to load, the button goes back to being the share-page link and a note says the form didn’t load here.
 
-```js
-const FORM_ACTION = "";
-```
-
-Set that to a Formspree, Buttondown, or Mailchimp endpoint when you’re ready to collect addresses. Until it is set, submitting shows a friendly **Signups open soon** message and does not send data anywhere.
+The markup is `UPDATES_ML_SLOT` / `patch_updates_signup()` in `/workspace/koiflame-legal-build/sitepages.py`. All three MailerLite embeds share the `.kf-ml` styling in `styles.css`.
 
 ### Flame border
 
